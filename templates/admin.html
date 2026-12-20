@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Panel · {{ cfg.nombre_tienda }}{% endblock %}
+{% block content %}
+<div class="adm">
+  <div class="adm-head">
+    <h1>Panel del dueño</h1>
+    <div class="adm-acc">
+      <a class="btn" href="{{ url_for('admin_producto') }}">+ Nuevo producto</a>
+      <a class="btn sec" href="{{ url_for('admin_ajustes') }}">Ajustes de la tienda</a>
+      <a class="btn sec" href="{{ url_for('index') }}">Ver tienda</a>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><small>Productos</small><strong>{{ stats.total }}</strong></div>
+    <div class="stat"><small>Visibles</small><strong>{{ stats.visibles }}</strong></div>
+    <div class="stat"><small>Agotados</small><strong>{{ stats.agotados }}</strong></div>
+  </div>
+
+  {% if productos %}
+  <div class="tabla-wrap">
+  <table class="tabla">
+    <thead><tr><th></th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for p in productos %}
+    <tr>
+      <td>{% if p.imagen_id %}<img class="thumb-sm" src="{{ url_for('imagen', iid=p.imagen_id) }}" alt="">{% else %}<div class="thumb-sm ph-sm"></div>{% endif %}</td>
+      <td><strong>{{ p.nombre }}</strong><br><small>Tallas: {{ p.tallas.replace(',', ', ') }}</small></td>
+      <td>{{ p.categoria }}</td>
+      <td>{{ p.precio|dinero }}{% if p.en_oferta %}<br><small><s>{{ p.precio_antes|dinero }}</s></small>{% endif %}</td>
+      <td>{% if p.agotado %}<span class="tag off">Agotado</span>{% else %}{{ p.stock }}{% endif %}</td>
+      <td>{% if p.visible %}<span class="tag ok">Visible</span>{% else %}<span class="tag off">Oculto</span>{% endif %}{% if p.destacado %} <span class="tag">★ Destacado</span>{% endif %}</td>
+      <td class="acc">
+        <a class="btn chico sec" href="{{ url_for('admin_producto', pid=p.id) }}">Editar</a>
+        <form method="post" action="{{ url_for('admin_visible', pid=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn chico sec" type="submit">{{ 'Ocultar' if p.visible else 'Mostrar' }}</button></form>
+        <form method="post" action="{{ url_for('admin_eliminar', pid=p.id) }}" onsubmit="return confirm('¿Eliminar este producto? No se puede deshacer.')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn chico peligro" type="submit">Eliminar</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="vacio-msg">Aún no tienes productos. Pulsa <strong>+ Nuevo producto</strong> para crear el primero.</p>
+  {% endif %}
+</div>
+{% endblock %}

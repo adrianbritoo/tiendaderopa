@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Acceso · {{ cfg.nombre_tienda }}{% endblock %}
+{% block content %}
+<div class="adm narrow">
+  <h1>Acceso del dueño</h1>
+  <p class="muted">Solo el dueño de la tienda puede agregar o editar productos.</p>
+  {% if local %}<p class="aviso-local">Modo de pruebas en tu computadora: la contraseña es <strong>admin123</strong>. En Render debes definir tu propia <code>ADMIN_PASSWORD</code>.</p>{% endif %}
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="campo"><label for="password">Contraseña</label><input id="password" type="password" name="password" required autofocus autocomplete="current-password"></div>
+    <button class="btn" type="submit">Entrar</button>
+  </form>
+</div>
+{% endblock %}

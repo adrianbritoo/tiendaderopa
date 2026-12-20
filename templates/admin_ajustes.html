@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Ajustes · {{ cfg.nombre_tienda }}{% endblock %}
+{% block content %}
+<div class="adm narrow">
+  <a class="volver" href="{{ url_for('admin') }}">← Volver al panel</a>
+  <h1>Ajustes de la tienda</h1>
+
+  <form method="post" enctype="multipart/form-data" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="campo"><label for="nombre_tienda">Nombre de la tienda *</label><input id="nombre_tienda" name="nombre_tienda" maxlength="40" required value="{{ v.nombre_tienda }}"></div>
+    <div class="campo"><label for="anuncio">Barra de anuncio (déjala vacía para ocultarla)</label><input id="anuncio" name="anuncio" maxlength="160" value="{{ v.anuncio }}"></div>
+
+    <h2 class="sub">Portada</h2>
+    <div class="campo"><label for="hero_titulo">Título grande</label><input id="hero_titulo" name="hero_titulo" maxlength="60" value="{{ v.hero_titulo }}"></div>
+    <div class="campo"><label for="hero_subtitulo">Frase debajo del título</label><input id="hero_subtitulo" name="hero_subtitulo" maxlength="200" value="{{ v.hero_subtitulo }}"></div>
+    <div class="campo"><label for="hero_boton">Texto del botón</label><input id="hero_boton" name="hero_boton" maxlength="30" value="{{ v.hero_boton }}"></div>
+    <div class="campo">
+      <label for="hero_img">Foto de fondo de la portada</label>
+      {% if v.hero_img_id %}<img class="thumb-md ancha" src="{{ url_for('imagen', iid=v.hero_img_id|int) }}" alt=""><label class="chk"><input type="checkbox" name="quitar_hero"> Quitar la foto actual</label>{% endif %}
+      <input id="hero_img" type="file" name="hero_img" accept="image/png,image/jpeg,image/webp,image/gif">
+      <small class="muted">Recomendado: foto horizontal, máximo 4 MB.</small>
+    </div>
+
+    <h2 class="sub">Contacto y pedidos</h2>
+    <div class="campo"><label for="whatsapp">WhatsApp para recibir pedidos</label><input id="whatsapp" name="whatsapp" inputmode="numeric" value="{{ v.whatsapp }}" placeholder="593991234567"><small class="muted">Número completo con código de país, solo números (sin + ni espacios).</small></div>
+    <div class="campo"><label for="instagram">Instagram (usuario)</label><input id="instagram" name="instagram" maxlength="60" value="{{ v.instagram }}" placeholder="mitienda"></div>
+
+    <h2 class="sub">Otros</h2>
+    <div class="fila">
+      <div class="campo"><label for="moneda">Símbolo de moneda</label><input id="moneda" name="moneda" maxlength="4" value="{{ v.moneda }}"></div>
+      <div class="campo"><label for="pie">Texto al final de la página</label><input id="pie" name="pie" maxlength="120" value="{{ v.pie }}"></div>
+    </div>
+
+    <button class="btn" type="submit">Guardar ajustes</button>
+  </form>
+</div>
+{% endblock %}

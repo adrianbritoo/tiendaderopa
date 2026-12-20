@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_card.html" import card %}
+{% block content %}
+<section class="hero">
+  {% if cfg.hero_img_id %}<img src="{{ url_for('imagen', iid=cfg.hero_img_id|int) }}" alt="">{% endif %}
+  <div class="hero-txt">
+    {% if cfg.hero_titulo %}<h1>{{ cfg.hero_titulo }}</h1>{% endif %}
+    {% if cfg.hero_subtitulo %}<p>{{ cfg.hero_subtitulo }}</p>{% endif %}
+    {% if cfg.hero_boton %}<a class="btn claro" href="{{ url_for('tienda') }}">{{ cfg.hero_boton }}</a>{% endif %}
+  </div>
+</section>
+
+{% if total == 0 %}
+<section class="sec vacio-tienda">
+  <h2>Próximamente</h2>
+  <p>Estamos preparando los primeros productos.</p>
+  {% if es_admin %}<a class="btn" href="{{ url_for('admin_producto') }}">+ Crear el primer producto</a>{% endif %}
+</section>
+{% else %}
+
+{% if destacados %}
+<section class="sec">
+  <div class="sec-head"><h2>Destacados</h2><a class="ver-todo" href="{{ url_for('tienda') }}">Ver todo →</a></div>
+  <div class="grid">{% for p in destacados %}{{ card(p) }}{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if categorias %}
+<section class="sec">
+  <div class="sec-head"><h2>Categorías</h2></div>
+  <div class="tiles">
+    {% for c, n in categorias %}
+    <a class="tile" href="{{ url_for('tienda', cat=c) }}">{{ c }}<small>{{ n }} producto{{ 's' if n != 1 }}</small></a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="sec">
+  <div class="sec-head"><h2>Novedades</h2><a class="ver-todo" href="{{ url_for('tienda') }}">Ver todo →</a></div>
+  <div class="grid">{% for p in nuevos %}{{ card(p) }}{% endfor %}</div>
+</section>
+
+<section class="sec como">
+  <div class="sec-head"><h2>Cómo comprar</h2></div>
+  <div class="pasos">
+    <div><span>01</span><h3>Elige tu prenda</h3><p>Entra al producto y selecciona tu talla.</p></div>
+    <div><span>02</span><h3>Añade al carrito</h3><p>Puedes sumar todos los productos que quieras.</p></div>
+    <div><span>03</span><h3>Confirma por WhatsApp</h3><p>Te llevamos al chat con tu pedido ya escrito.</p></div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
