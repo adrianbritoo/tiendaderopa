@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}No encontrado · {{ cfg.nombre_tienda }}{% endblock %}
+{% block content %}
+<section class="sec vacio-tienda">
+  <h2>404</h2>
+  <p>No encontramos esa página.</p>
+  <a class="btn" href="{{ url_for('index') }}">Volver al inicio</a>
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_card.html" import card %}
+{% block title %}{{ cat or 'Tienda' }} · {{ cfg.nombre_tienda }}{% endblock %}
+{% block content %}
+<section class="sec">
+  <div class="sec-head"><h1 class="h-pag">{{ cat or 'Todos los productos' }}</h1><span class="cuenta">{{ productos|length }} producto{{ 's' if productos|length != 1 }}</span></div>
+
+  <div class="filtros">
+    <a class="chip {{ 'act' if not cat }}" href="{{ url_for('tienda', q=q or None, orden=orden if orden != 'nuevo' else None) }}">Todo</a>
+    {% for c, n in categorias %}
+    <a class="chip {{ 'act' if cat == c }}" href="{{ url_for('tienda', cat=c, q=q or None, orden=orden if orden != 'nuevo' else None) }}">{{ c }}</a>
+    {% endfor %}
+    <form class="buscar" method="get" action="{{ url_for('tienda') }}">
+      {% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
+      <input type="search" name="q" value="{{ q }}" placeholder="Buscar producto" aria-label="Buscar">
+      <select name="orden" aria-label="Ordenar" onchange="this.form.submit()">
+        <option value="nuevo" {{ 'selected' if orden == 'nuevo' }}>Más nuevos</option>
+        <option value="precio_asc" {{ 'selected' if orden == 'precio_asc' }}>Precio: menor a mayor</option>
+        <option value="precio_desc" {{ 'selected' if orden == 'precio_desc' }}>Precio: mayor a menor</option>
+      </select>
+      <button class="btn chico" type="submit">Buscar</button>
+    </form>
+  </div>
+
+  {% if productos %}
+  <div class="grid">{% for p in productos %}{{ card(p) }}{% endfor %}</div>
+  {% else %}
+  <p class="vacio-msg">No encontramos productos con esos filtros. <a href="{{ url_for('tienda') }}">Ver todos</a></p>
+  {% endif %}
+</section>
+{% endblock %}

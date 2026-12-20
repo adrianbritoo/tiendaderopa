@@ -1,0 +1,13 @@
+{% macro card(p) %}
+<a class="card" href="{{ url_for('producto', pid=p.id) }}">
+  <div class="card-img">
+    {% if p.imagen_id %}<img class="im1" src="{{ url_for('imagen', iid=p.imagen_id) }}" alt="{{ p.nombre }}" loading="lazy">{% else %}<div class="ph">{{ p.nombre[:1] }}</div>{% endif %}
+    {% if p.imagen2_id %}<img class="im2" src="{{ url_for('imagen', iid=p.imagen2_id) }}" alt="" loading="lazy">{% endif %}
+    {% if p.agotado %}<span class="badge neg">AGOTADO</span>{% elif p.en_oferta %}<span class="badge">-{{ p.descuento }}%</span>{% endif %}
+  </div>
+  <div class="card-info">
+    <span class="n">{{ p.nombre }}</span>
+    <span class="p">{% if p.en_oferta %}<s>{{ p.precio_antes|dinero }}</s> {% endif %}{{ p.precio|dinero }}</span>
+  </div>
+</a>
+{% endmacro %}

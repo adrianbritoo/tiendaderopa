@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_card.html" import card %}
+{% block title %}{{ p.nombre }} · {{ cfg.nombre_tienda }}{% endblock %}
+{% block desc %}{{ (p.descripcion or cfg.hero_subtitulo)[:150] }}{% endblock %}
+{% block content %}
+<article class="prod">
+  <div class="gal">
+    <div class="gal-main">
+      {% if p.imagen_id %}<img id="galMain" src="{{ url_for('imagen', iid=p.imagen_id) }}" alt="{{ p.nombre }}">{% else %}<div class="ph">{{ p.nombre[:1] }}</div>{% endif %}
+      {% if p.agotado %}<span class="badge neg">AGOTADO</span>{% elif p.en_oferta %}<span class="badge">-{{ p.descuento }}%</span>{% endif %}
+    </div>
+    {% if p.imagen_id and p.imagen2_id %}
+    <div class="thumbs">
+      <button type="button" class="thumb act" data-src="{{ url_for('imagen', iid=p.imagen_id) }}"><img src="{{ url_for('imagen', iid=p.imagen_id) }}" alt=""></button>
+      <button type="button" class="thumb" data-src="{{ url_for('imagen', iid=p.imagen2_id) }}"><img src="{{ url_for('imagen', iid=p.imagen2_id) }}" alt=""></button>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="info">
+    <a class="crumb" href="{{ url_for('tienda', cat=p.categoria) }}">{{ p.categoria }}</a>
+    <h1>{{ p.nombre }}</h1>
+    <p class="precio">{% if p.en_oferta %}<s>{{ p.precio_antes|dinero }}</s> {% endif %}<strong>{{ p.precio|dinero }}</strong></p>
+    {% if p.descripcion %}<p class="desc">{{ p.descripcion }}</p>{% endif %}
+    {% if not p.visible %}<p class="aviso-local">Este producto está oculto: solo tú puedes verlo.</p>{% endif %}
+
+    <p class="lbl">TALLA</p>
+    <div class="tallas" id="tallas">
+      {% for t in p.lista_tallas %}<button type="button" class="talla" data-talla="{{ t }}">{{ t }}</button>{% endfor %}
+    </div>
+    <p class="aviso" id="aviso" role="alert"></p>
+
+    <button type="button" class="btn btn-block" id="addBtn" {{ 'disabled' if p.agotado }}
+      data-id="{{ p.id }}" data-nombre="{{ p.nombre }}" data-precio="{{ p.precio }}"
+      data-stock="{{ p.stock }}" data-img="{{ url_for('imagen', iid=p.imagen_id) if p.imagen_id else '' }}">
+      {{ 'AGOTADO' if p.agotado else 'AÑADIR AL CARRITO' }}
+    </button>
+    {% if not p.agotado and p.stock <= 5 %}<p class="pocas">¡Últimas {{ p.stock }} unidad{{ 'es' if p.stock != 1 }}!</p>{% endif %}
+  </div>
+</article>
+
+{% if relacionados %}
+<section class="sec">
+  <div class="sec-head"><h2>También te puede gustar</h2></div>
+  <div class="grid">{% for r in relacionados %}{{ card(r) }}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

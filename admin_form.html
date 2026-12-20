@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar' if p else 'Nuevo' }} producto · {{ cfg.nombre_tienda }}{% endblock %}
+{% block content %}
+<div class="adm narrow">
+  <a class="volver" href="{{ url_for('admin') }}">← Volver al panel</a>
+  <h1>{{ 'Editar producto' if p else 'Nuevo producto' }}</h1>
+
+  <form method="post" enctype="multipart/form-data" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="campo"><label for="nombre">Nombre *</label><input id="nombre" name="nombre" maxlength="120" required value="{{ v.nombre }}" placeholder="Camiseta Oversize Negra"></div>
+    <div class="campo"><label for="descripcion">Descripción</label><textarea id="descripcion" name="descripcion" rows="5" maxlength="2000" placeholder="Material, ajuste, cuidados...">{{ v.descripcion }}</textarea></div>
+
+    <div class="fila">
+      <div class="campo"><label for="precio">Precio *</label><input id="precio" name="precio" inputmode="decimal" required value="{{ v.precio }}" placeholder="29.90"></div>
+      <div class="campo"><label for="precio_antes">Precio anterior (opcional, para mostrar oferta)</label><input id="precio_antes" name="precio_antes" inputmode="decimal" value="{{ v.precio_antes }}" placeholder="39.90"></div>
+    </div>
+
+    <div class="fila">
+      <div class="campo"><label for="categoria">Categoría</label><input id="categoria" name="categoria" list="cats" maxlength="50" value="{{ v.categoria }}" placeholder="Camisetas"><datalist id="cats">{% for c in categorias %}<option value="{{ c }}">{% endfor %}</datalist></div>
+      <div class="campo"><label for="stock">Stock (unidades disponibles)</label><input id="stock" name="stock" type="number" min="0" required value="{{ v.stock }}"></div>
+    </div>
+
+    <div class="campo"><label for="tallas">Tallas (separadas por coma)</label><input id="tallas" name="tallas" value="{{ v.tallas }}" placeholder="S, M, L, XL"></div>
+
+    <div class="fila">
+      <div class="campo">
+        <label for="imagen1">Imagen principal</label>
+        {% if p and p.imagen_id %}<img class="thumb-md" src="{{ url_for('imagen', iid=p.imagen_id) }}" alt="">{% endif %}
+        <input id="imagen1" type="file" name="imagen1" accept="image/png,image/jpeg,image/webp,image/gif">
+        <small class="muted">{{ 'Sube otra solo si quieres reemplazarla.' if p and p.imagen_id else 'JPG, PNG o WEBP, máximo 4 MB.' }}</small>
+      </div>
+      <div class="campo">
+        <label for="imagen2">Segunda imagen (se ve al pasar el mouse)</label>
+        {% if p and p.imagen2_id %}<img class="thumb-md" src="{{ url_for('imagen', iid=p.imagen2_id) }}" alt=""><label class="chk"><input type="checkbox" name="quitar2"> Quitar esta imagen</label>{% endif %}
+        <input id="imagen2" type="file" name="imagen2" accept="image/png,image/jpeg,image/webp,image/gif">
+      </div>
+    </div>
+
+    <div class="checks">
+      <label class="chk"><input type="checkbox" name="visible" {{ 'checked' if v.visible }}> Visible en la tienda</label>
+      <label class="chk"><input type="checkbox" name="destacado" {{ 'checked' if v.destacado }}> Destacado en la portada</label>
+    </div>
+
+    <button class="btn" type="submit">Guardar producto</button>
+  </form>
+</div>
+{% endblock %}

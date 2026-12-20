@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ cfg.nombre_tienda }}{% endblock %}</title>
+<meta name="description" content="{% block desc %}{{ cfg.hero_subtitulo }}{% endblock %}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if cfg.anuncio %}
+<div class="anuncio"><div class="anuncio-track">{% for i in range(8) %}<span>{{ cfg.anuncio }}</span>{% endfor %}</div></div>
+{% endif %}
+
+<header class="cab">
+  <div class="cab-izq">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Menú">MENÚ</button>
+    <nav class="nav" id="nav">
+      <a href="{{ url_for('tienda') }}">Tienda</a>
+      {% for c, n in cats_nav %}<a href="{{ url_for('tienda', cat=c) }}">{{ c }}</a>{% endfor %}
+    </nav>
+  </div>
+  <a class="logo" href="{{ url_for('index') }}">{{ cfg.nombre_tienda }}</a>
+  <div class="cab-der">
+    {% if es_admin %}<a class="nav-admin" href="{{ url_for('admin') }}">PANEL</a>{% endif %}
+    <button class="cart-btn" id="cartBtn" type="button">CARRITO (<span id="cartCount">0</span>)</button>
+  </div>
+</header>
+
+{% with msgs = get_flashed_messages(with_categories=true) %}
+  {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+{% endwith %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="pie">
+  <div class="pie-in">
+    <div>
+      <strong class="pie-logo">{{ cfg.nombre_tienda }}</strong>
+      <p>{{ cfg.hero_subtitulo }}</p>
+    </div>
+    <div>
+      <h4>Tienda</h4>
+      <a href="{{ url_for('tienda') }}">Todos los productos</a>
+      {% for c, n in cats_nav %}<a href="{{ url_for('tienda', cat=c) }}">{{ c }}</a>{% endfor %}
+    </div>
+    <div>
+      <h4>Contacto</h4>
+      {% if wa %}<a href="https://wa.me/{{ wa }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+      {% if cfg.instagram %}<a href="https://instagram.com/{{ cfg.instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+      {% if not wa and not cfg.instagram %}<span class="muted-w">Próximamente</span>{% endif %}
+    </div>
+  </div>
+  <div class="pie-base">
+    <span>© {{ anio }} {{ cfg.nombre_tienda }}. {{ cfg.pie }}</span>
+    {% if es_admin %}
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="link-btn" type="submit">Cerrar sesión</button>
+    </form>
+    {% else %}
+    <a href="{{ url_for('login') }}">Acceso del dueño</a>
+    {% endif %}
+  </div>
+</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head"><strong>TU CARRITO</strong><button id="cartClose" type="button" aria-label="Cerrar">✕</button></div>
+  <div class="drawer-body" id="cartItems"></div>
+  <div class="drawer-foot">
+    <div class="total"><span>TOTAL</span><strong id="cartTotal"></strong></div>
+    <button class="btn btn-block" id="checkoutBtn" type="button">FINALIZAR PEDIDO POR WHATSAPP</button>
+    <p class="nota" id="checkoutNote"></p>
+  </div>
+</aside>
+
+<script>window.TIENDA = {{ js_cfg|tojson }};</script>
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
